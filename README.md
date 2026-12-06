@@ -4,7 +4,8 @@
 
 ## الموقع المباشر (Live Website)
 
-- **GitHub Pages:** https://didadod.github.io/agri2026/
+- **المنصة التطبيقية (ArabAgriTrade):** https://didadod.github.io/agri2026/
+- **عرض مناقشة المذكرة التفاعلي (أسلوب Prezi):** https://didadod.github.io/agri2026/presentation.html
 
 ## التشغيل المحلي السريع (Windows Portable)
 
