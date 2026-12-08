@@ -1,0 +1,1857 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>عرض مناقشة المذكرة وتقديم المنصة (Prezi) | مختار منصر · ArabAgriTrade</title>
+    <link rel="icon" type="image/png" href="arabagritrade-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg-deep: #051410;
+        --card-bg: rgba(9, 27, 23, 0.94);
+        --card-border: rgba(16, 185, 129, 0.36);
+        --emerald: #10b981;
+        --emerald-soft: #34d399;
+        --teal: #14b8a6;
+        --blue: #0284c7;
+        --sky: #38bdf8;
+        --amber: #f59e0b;
+        --amber-soft: #fbbf24;
+        --orange: #ea580c;
+        --orange-soft: #fb923c;
+        --ink: #f1f5f9;
+        --muted: #94a3b8;
+        --shadow: 0 28px 80px rgba(0, 0, 0, 0.62);
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: radial-gradient(circle at 20% 20%, #0b2d24 0%, #051410 65%, #020806 100%);
+        color: var(--ink);
+        font-family: "Tajawal", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+        user-select: none;
+      }
+
+      body.edit-mode,
+      body.edit-mode * {
+        user-select: text;
+      }
+
+      .viewport {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        cursor: grab;
+      }
+      .viewport:active { cursor: grabbing; }
+      body.edit-mode .viewport { cursor: default; }
+
+      .world {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 6100px;
+        height: 3400px;
+        transform-origin: 0 0;
+        transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+      }
+      .world.no-transition { transition: none !important; }
+
+      .world-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgba(16, 185, 129, 0.055) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(245, 158, 11, 0.045) 1px, transparent 1px);
+        background-size: 90px 90px;
+        pointer-events: none;
+      }
+
+      .world-glow {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(120px);
+        opacity: 0.22;
+        pointer-events: none;
+      }
+
+      .flight-paths {
+        position: absolute;
+        inset: 0;
+        width: 6100px;
+        height: 3400px;
+        pointer-events: none;
+      }
+
+      .station {
+        position: absolute;
+        width: 1080px;
+        min-height: 620px;
+        background: var(--card-bg);
+        border: 1.5px solid var(--card-border);
+        border-radius: 26px;
+        padding: 26px 32px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(14px);
+        transition: border-color 0.4s ease, box-shadow 0.4s ease;
+        cursor: pointer;
+      }
+
+      .station.active {
+        border-color: var(--emerald-soft);
+        box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.32), 0 38px 98px rgba(0, 0, 0, 0.75);
+        cursor: default;
+      }
+
+      .station-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(52, 211, 153, 0.38);
+        color: var(--emerald-soft);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 5px 14px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+      }
+
+      .station-badge .num {
+        background: var(--emerald);
+        color: #032118;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 12px;
+      }
+
+      .station h1, .station h2 {
+        margin: 0 0 8px 0;
+        font-weight: 900;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+      }
+      .station h1 { font-size: 29px; color: #fff; }
+      .station h2 { font-size: 25px; color: #f8fafc; }
+
+      .subtitle {
+        margin: 0 0 14px 0;
+        color: #cbd5e1;
+        font-size: 14.5px;
+        line-height: 1.55;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .panel {
+        background: rgba(15, 36, 31, 0.78);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 16px;
+        padding: 13px 15px;
+      }
+      .panel.emerald { border-color: rgba(16, 185, 129, 0.44); background: rgba(6, 78, 59, 0.26); }
+      .panel.amber { border-color: rgba(245, 158, 11, 0.48); background: rgba(120, 53, 15, 0.22); }
+      .panel.blue { border-color: rgba(56, 189, 248, 0.42); background: rgba(12, 74, 110, 0.22); }
+      .panel.orange { border-color: rgba(251, 146, 60, 0.44); background: rgba(124, 45, 18, 0.22); }
+
+      .panel h3 {
+        margin: 0 0 7px 0;
+        font-size: 15px;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .panel p, .panel li {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #e2e8f0;
+      }
+
+      ul.clean-list {
+        margin: 0;
+        padding-right: 17px;
+        padding-left: 0;
+      }
+      ul.clean-list li + li { margin-top: 5px; }
+
+      .cover-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        margin-bottom: 14px;
+      }
+
+      .ministry-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 13px;
+        color: #cbd5e1;
+      }
+      .ministry-text strong { color: #34d399; font-size: 15.5px; }
+
+      .brand-emblem {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        padding: 7px 14px;
+        border-radius: 14px;
+      }
+      .brand-emblem img {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        object-fit: cover;
+        border: 1.5px solid var(--emerald-soft);
+      }
+      .brand-emblem .emblem-label {
+        display: flex;
+        flex-direction: column;
+        font-size: 12px;
+      }
+      .brand-emblem .emblem-label strong { font-size: 14.5px; color: #fff; }
+      .brand-emblem .emblem-label span { color: var(--amber-soft); font-size: 11.5px; }
+
+      .tag-1275 {
+        display: inline-block;
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(16, 185, 129, 0.22));
+        border: 1px solid rgba(251, 191, 36, 0.45);
+        color: #fde68a;
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin: 12px 0;
+      }
+
+      .meta-card {
+        background: rgba(15, 36, 31, 0.72);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 12px;
+        padding: 9px 12px;
+      }
+      .meta-card small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 3px; }
+      .meta-card strong { font-size: 13px; color: #f8fafc; line-height: 1.35; display: block; }
+
+      .kpi-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .kpi-pill {
+        background: rgba(6, 78, 59, 0.3);
+        border: 1px solid rgba(52, 211, 153, 0.32);
+        border-radius: 14px;
+        padding: 10px 12px;
+        text-align: center;
+      }
+      .kpi-pill.amber {
+        background: rgba(120, 53, 15, 0.28);
+        border-color: rgba(251, 191, 36, 0.4);
+      }
+      .kpi-pill.blue {
+        background: rgba(12, 74, 110, 0.28);
+        border-color: rgba(56, 189, 248, 0.4);
+      }
+      .kpi-pill strong {
+        display: block;
+        font-size: 20px;
+        font-weight: 900;
+        color: #6ee7b7;
+      }
+      .kpi-pill.amber strong { color: #fde68a; }
+      .kpi-pill.blue strong { color: #7dd3fc; }
+      .kpi-pill span {
+        font-size: 11.5px;
+        color: #cbd5e1;
+      }
+
+      .problem-box {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(16, 185, 129, 0.14));
+        border: 1.5px solid rgba(251, 191, 36, 0.45);
+        border-right: 6px solid var(--amber-soft);
+        border-radius: 16px;
+        padding: 13px 17px;
+        margin-bottom: 12px;
+        font-size: 14.5px;
+        line-height: 1.65;
+        color: #fff;
+      }
+
+      .hyp-chip {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        background: rgba(15, 36, 31, 0.8);
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        border-radius: 14px;
+        padding: 10px 13px;
+      }
+      .hyp-code {
+        flex: 0 0 auto;
+        min-width: 38px;
+        padding: 4px 8px;
+        border-radius: 9px;
+        background: rgba(16, 185, 129, 0.18);
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        color: #6ee7b7;
+        font-weight: 900;
+        font-size: 13px;
+        text-align: center;
+      }
+      .hyp-code.amber {
+        background: rgba(245, 158, 11, 0.18);
+        border-color: rgba(251, 191, 36, 0.5);
+        color: #fde68a;
+      }
+      .hyp-chip p {
+        margin: 0;
+        font-size: 12.8px;
+        line-height: 1.55;
+        color: #e2e8f0;
+      }
+
+      table.mini-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.2px;
+      }
+      table.mini-table th, table.mini-table td {
+        padding: 7px 9px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+        text-align: right;
+      }
+      table.mini-table th {
+        color: #6ee7b7;
+        font-weight: 800;
+        background: rgba(16, 185, 129, 0.12);
+      }
+      table.mini-table td { color: #e2e8f0; }
+
+      .link-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .jump-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 11px;
+        border-radius: 11px;
+        background: rgba(15, 36, 31, 0.85);
+        border: 1px solid rgba(52, 211, 153, 0.25);
+        color: #e2e8f0;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .jump-link:hover {
+        background: rgba(16, 185, 129, 0.22);
+        border-color: var(--emerald-soft);
+        transform: translateY(-1px);
+      }
+      .jump-link .jnum {
+        background: rgba(16, 185, 129, 0.25);
+        color: #6ee7b7;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        flex: 0 0 auto;
+      }
+      .jump-link .jtext { flex: 1; }
+      .jump-link .jarrow { color: var(--amber-soft); font-size: 12px; }
+
+      .eco-links-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 12px;
+      }
+      .eco-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 15px;
+        border-radius: 999px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 800;
+        color: #032118;
+        background: linear-gradient(135deg, #34d399, #10b981);
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        font-family: inherit;
+      }
+      .eco-pill:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(16, 185, 129, 0.42); }
+      .eco-pill.amber {
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        color: #271300;
+        box-shadow: 0 8px 20px rgba(245, 158, 11, 0.32);
+      }
+      .eco-pill.blue {
+        background: linear-gradient(135deg, #38bdf8, #0284c7);
+        color: #fff;
+        box-shadow: 0 8px 20px rgba(2, 132, 199, 0.32);
+      }
+
+      /* HUD Top & Bottom */
+      .hud-top {
+        position: fixed;
+        top: 12px;
+        inset-x: 14px;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 14px;
+        background: rgba(5, 20, 16, 0.88);
+        border: 1px solid rgba(52, 211, 153, 0.28);
+        border-radius: 16px;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      }
+
+      .hud-brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .hud-brand img {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+      }
+      .hud-brand strong { font-size: 13.5px; color: #fff; display: block; }
+      .hud-brand span { font-size: 11px; color: var(--emerald-soft); display: block; }
+
+      .hud-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .hud-btn {
+        background: rgba(15, 36, 31, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        color: #f1f5f9;
+        padding: 6px 11px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: inherit;
+        transition: all 0.2s ease;
+      }
+      .hud-btn:hover { border-color: var(--emerald-soft); background: rgba(16, 185, 129, 0.18); }
+      .hud-btn.active { background: var(--emerald); color: #032118; border-color: var(--emerald-soft); }
+      .hud-btn.primary { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border-color: var(--emerald-soft); }
+      .hud-btn.video-btn {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: #1c0f00;
+        border-color: #fde68a;
+        font-weight: 900;
+      }
+      .hud-btn.video-btn:hover { filter: brightness(1.08); }
+      .hud-btn.danger { background: #dc2626; color: #fff; border-color: #f87171; }
+
+      .hud-select {
+        background: rgba(15, 36, 31, 0.95);
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        color: #f1f5f9;
+        padding: 5px 8px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-family: inherit;
+      }
+
+      .hud-bottom {
+        position: fixed;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        background: rgba(5, 20, 16, 0.9);
+        border: 1px solid rgba(52, 211, 153, 0.3);
+        border-radius: 999px;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      }
+
+      .step-dots { display: flex; align-items: center; gap: 5px; }
+      .step-dot {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 1px solid rgba(148, 163, 184, 0.32);
+        background: rgba(15, 36, 31, 0.9);
+        color: #cbd5e1;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .step-dot.active {
+        background: var(--emerald);
+        color: #032118;
+        border-color: #6ee7b7;
+        transform: scale(1.12);
+      }
+
+      .slide-counter {
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--amber-soft);
+        min-width: 48px;
+        text-align: center;
+      }
+
+      .autoplay-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        width: 0%;
+        background: linear-gradient(90deg, var(--emerald-soft), var(--amber-soft));
+        z-index: 60;
+        transition: width 0.1s linear;
+      }
+
+      /* Index Drawer */
+      .index-drawer {
+        position: fixed;
+        top: 68px;
+        right: 14px;
+        bottom: 68px;
+        width: 340px;
+        z-index: 45;
+        background: rgba(5, 20, 16, 0.96);
+        border: 1px solid rgba(52, 211, 153, 0.32);
+        border-radius: 18px;
+        padding: 16px;
+        overflow-y: auto;
+        transform: translateX(120%);
+        transition: transform 0.3s ease;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      }
+      .index-drawer.open { transform: translateX(0); }
+      .drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      }
+      .drawer-group-title {
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--amber-soft);
+        margin: 10px 0 6px;
+      }
+      .drawer-item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        margin-bottom: 5px;
+        border-radius: 10px;
+        background: rgba(15, 36, 31, 0.75);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        color: #e2e8f0;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: right;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .drawer-item.active {
+        background: rgba(16, 185, 129, 0.22);
+        border-color: var(--emerald-soft);
+        color: #fff;
+      }
+      .drawer-item .dnum {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--emerald);
+        color: #032118;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        flex: 0 0 auto;
+      }
+
+      /* Modals (Meta + Video) */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        background: rgba(2, 8, 6, 0.84);
+        backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+      .modal-backdrop.open { display: flex; }
+
+      .modal-card {
+        width: 100%;
+        max-width: 680px;
+        background: #081e18;
+        border: 1.5px solid rgba(52, 211, 153, 0.45);
+        border-radius: 22px;
+        padding: 20px 24px;
+        box-shadow: 0 32px 80px rgba(0, 0, 0, 0.8);
+      }
+      .modal-card.video-card {
+        max-width: 960px;
+        padding: 18px 22px;
+      }
+      .modal-card h3 { margin: 0 0 12px 0; font-size: 18px; color: #fff; }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .form-grid label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 12px;
+        color: #cbd5e1;
+      }
+      .form-grid label.full { grid-column: 1 / -1; }
+      .form-grid input {
+        background: rgba(15, 36, 31, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        border-radius: 9px;
+        padding: 8px 10px;
+        color: #fff;
+        font-family: inherit;
+        font-size: 13px;
+      }
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .edit-banner {
+        position: fixed;
+        top: 66px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 44;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 14px;
+        background: rgba(245, 158, 11, 0.94);
+        color: #1c0f00;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      }
+      body.edit-mode .edit-banner { display: flex; }
+
+      [data-editable="true"] {
+        outline: 1px dashed rgba(251, 191, 36, 0.6);
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 72px;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        z-index: 90;
+        background: #064e3b;
+        color: #ecfdf5;
+        border: 1px solid #34d399;
+        padding: 9px 18px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 700;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.25s ease;
+      }
+      .toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+      body.clean-record .hud-top,
+      body.clean-record .hud-bottom,
+      body.clean-record .index-drawer,
+      body.clean-record .edit-banner {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      @media print {
+        html, body { overflow: visible; height: auto; background: #fff; color: #000; }
+        .hud-top, .hud-bottom, .index-drawer, .edit-banner, .modal-backdrop, .toast, .autoplay-progress { display: none !important; }
+        .viewport, .world { position: static; width: auto; height: auto; transform: none !important; }
+        .world-grid, .world-glow, .flight-paths { display: none; }
+        .station {
+          position: static;
+          transform: none !important;
+          width: 100%;
+          min-height: auto;
+          page-break-after: always;
+          margin-bottom: 20px;
+          background: #fff;
+          color: #111;
+          border: 1px solid #cbd5e1;
+          box-shadow: none;
+        }
+        .station h1, .station h2, .panel h3, .panel p, .panel li, .subtitle, .problem-box, table.mini-table td { color: #111 !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="autoplayBar" class="autoplay-progress"></div>
+
+    <header class="hud-top">
+      <div class="hud-brand">
+        <img src="arabagritrade-logo.png" alt="ArabAgriTrade Logo" />
+        <div>
+          <strong>عرض مناقشة المذكرة &amp; منصة ArabAgriTrade (Prezi)</strong>
+          <span>جامعة محمد خيضر بسكرة · القرار 1275 / 008 · مختار منصر 2026</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="openVideoBtn" class="hud-btn video-btn" type="button" title="تشغيل فيديو شرح المنصة (4 دقائق)">🎥 فيديو شرح المنصة (4 د)</button>
+        <a class="hud-btn primary" href="index.html" title="العودة إلى منصة ArabAgriTrade الحية">🚀 فتح المنصة الحية</a>
+        <button id="overviewBtn" class="hud-btn" type="button" title="عرض الخريطة الكاملة (O)">🗺️ الخريطة الشاملة</button>
+        <button id="toggleIndexBtn" class="hud-btn" type="button" title="فهرس الشرائح (M)">📑 الفهرس</button>
+        <button id="autoplayBtn" class="hud-btn" type="button" title="تشغيل تلقائي (P)">▶ تشغيل تلقائي</button>
+        <select id="speedSelect" class="hud-select" title="مدة عرض كل شريحة">
+          <option value="8000">8 ثوانٍ / محطة</option>
+          <option value="12000" selected>12 ثانية / محطة</option>
+          <option value="18000">18 ثانية / محطة</option>
+        </select>
+        <button id="toggleEditModeBtn" class="hud-btn" type="button" title="تعديل النصوص (E)">✏️ تعديل النصوص</button>
+        <button id="editMetaBtn" class="hud-btn" type="button" title="تعديل بيانات الغلاف">📝 بيانات العنوان</button>
+        <button id="resetEditsBtn" class="hud-btn" type="button" title="استعادة النصوص الأصلية">↺ استعادة</button>
+        <button id="downloadHtmlBtn" class="hud-btn" type="button" title="حفظ نسخة HTML">💾 حفظ HTML</button>
+        <button id="printBtn" class="hud-btn" type="button" title="طباعة / PDF">🖨️ PDF</button>
+        <button id="fullscreenBtn" class="hud-btn" type="button" title="ملء الشاشة (F)">⛶</button>
+      </div>
+    </header>
+
+    <div class="edit-banner">
+      <span>✏️ وضع تعديل النصوص مفعّل — انقر على أي نص لتعديله مباشرة</span>
+      <button id="finishEditBtn" class="hud-btn" type="button">✓ حفظ وإنهاء التعديل</button>
+    </div>
+
+    <aside id="indexDrawer" class="index-drawer" aria-label="فهرس المحطات">
+      <div class="drawer-head">
+        <strong>🧭 مسار عرض المناقشة (12 محطة)</strong>
+        <button id="closeIndexBtn" class="hud-btn" type="button">✕</button>
+      </div>
+      <div class="drawer-group-title">المقدمة والإطار المنهجي للمذكرة</div>
+      <div id="drawerSlidesGroup1"></div>
+      <div class="drawer-group-title">الفصلان والمنصة الرقمية ArabAgriTrade</div>
+      <div id="drawerSlidesGroup2"></div>
+      <div class="drawer-group-title">النتائج والتوصيات والخاتمة</div>
+      <div id="drawerSlidesGroup3"></div>
+    </aside>
+
+    <div id="viewport" class="viewport">
+      <div id="world" class="world">
+        <div class="world-grid"></div>
+        <div class="world-glow" style="width:920px; height:920px; background:#10b981; left:300px; top:140px;"></div>
+        <div class="world-glow" style="width:860px; height:860px; background:#f59e0b; left:3400px; top:1100px;"></div>
+        <div class="world-glow" style="width:900px; height:900px; background:#0284c7; left:1900px; top:2200px;"></div>
+
+        <svg id="flightPaths" class="flight-paths" viewBox="0 0 6100 3400"></svg>
+
+        <!-- STATION 1: COVER & OVERVIEW -->
+        <section id="slide-1" class="station" data-step="0" data-group="1" data-x="880" data-y="540" data-scale="1" data-rot="0" style="left:340px; top:230px;">
+          <div class="cover-top">
+            <div class="ministry-text">
+              <span>الجمهورية الجزائرية الديمقراطية الشعبية · وزارة التعليم العالي والبحث العلمي</span>
+              <strong id="metaUniversity">جامعة محمد خيضر - بسكرة (بالشراكة مع حاضنة أعمال الجامعة)</strong>
+              <span id="metaFaculty">كلية العلوم الاقتصادية والتجارية وعلوم التسيير · مالية وتجارة دولية</span>
+            </div>
+            <div class="brand-emblem">
+              <img src="arabagritrade-logo.png" alt="شعار سوقنا الزراعي العربي" />
+              <div class="emblem-label">
+                <strong>سوقنا الزراعي العربي | ArabAgriTrade</strong>
+                <span>«من أرض عربية إلى كل الأسواق العربية»</span>
+              </div>
+            </div>
+          </div>
+
+          <span class="tag-1275">🎓 مشروع مذكرة تخرج لنيل شهادة جامعية — مؤسسة ناشئة / مشروع مبتكر (القرار الوزاري 1275 / 008)</span>
+          <h1>التجارة الزراعية البينية العربية والمنظومة اللوجستية للأمن الغذائي<br><span style="color:#34d399; font-size:21px;">دراسة تحليلية ومقارنة — وتجسيدها في منصة «سوقنا الزراعي العربي | ArabAgriTrade»</span></h1>
+
+          <div class="meta-grid">
+            <div class="meta-card"><small>إعداد الطالب صاحب المشروع</small><strong id="metaStudent">مختار منصر (CEO &amp; Architect)</strong></div>
+            <div class="meta-card"><small>المشرف الرئيسي</small><strong id="metaSupervisor">الدكتورة طبني مريم</strong></div>
+            <div class="meta-card"><small>السنة الجامعية</small><strong id="metaYear">2025 – 2026</strong></div>
+            <div class="meta-card"><small>الإطار التنظيمي</small><strong id="metaCommittee">القرار 1275 المتمم بالقرار 008 (Label Start-up)</strong></div>
+          </div>
+
+          <div class="link-grid">
+            <a class="jump-link" href="#slide-2" data-jump="1"><span class="jnum">1</span><span class="jtext">مقدمة عامة</span><span class="jarrow">❮</span></a>
+            <a class="jump-link" href="#slide-3" data-jump="2"><span class="jnum">2</span><span class="jtext">السؤال الرئيسي (الإشكالية)</span><span class="jarrow">❮</span></a>
+            <a class="jump-link" href="#slide-4" data-jump="3"><span class="jnum">3</span><span class="jtext">الأسئلة الفرعية (5+1)</span><span class="jarrow">❮</span></a>
+            <a class="jump-link" href="#slide-5" data-jump="4"><span class="jnum">4</span><span class="jtext">فرضيات البحث (ف1–ف4)</span><span class="jarrow">❮</span></a>
+            <a class="jump-link" href="#slide-6" data-jump="5"><span class="jnum">5</span><span class="jtext">أهمية البحث والفجوة البحثية</span><span class="jarrow">❮</span></a>
+            <a class="jump-link" href="#slide-7" data-jump="6"><span class="jnum">6</span><span class="jtext">أهداف البحث</span><span class="jarrow">❮</span></a>
+            <a class="jump-link" href="#slide-8" data-jump="7"><span class="jnum">7</span><span class="jtext">المنهج المتبع والحدود والصعوبات</span><span class="jarrow">❮</span></a>
+            <a class="jump-link" href="#slide-9" data-jump="8"><span class="jnum">8</span><span class="jtext">هيكل البحث العام والتجارب الأربع</span><span class="jarrow">❮</span></a>
+            <a class="jump-link" href="#slide-10" data-jump="9"><span class="jnum">★</span><span class="jtext">تقديم منصة ArabAgriTrade</span><span class="jarrow">❮</span></a>
+            <a class="jump-link" href="#slide-11" data-jump="10"><span class="jnum">9</span><span class="jtext">الخاتمة والنتائج ومناقشة الفرضيات</span><span class="jarrow">❮</span></a>
+            <a class="jump-link" href="#slide-12" data-jump="11" style="grid-column: span 2;"><span class="jnum">✓</span><span class="jtext">التوصيات الاستراتيجية وخارطة الطريق 2030 وشكر اللجنة</span><span class="jarrow">❮</span></a>
+          </div>
+
+          <div class="eco-links-bar">
+            <button type="button" class="eco-pill amber js-open-video">🎥 تشغيل فيديو شرح المنصة التوضيحي (4 دقائق)</button>
+            <a class="eco-pill" href="index.html">🚀 فتح منصة سوقنا الزراعي العربي الحية</a>
+          </div>
+        </section>
+
+        <!-- STATION 2: GENERAL INTRODUCTION -->
+        <section id="slide-2" class="station" data-step="1" data-group="1" data-x="2300" data-y="540" data-scale="0.96" data-rot="-2" style="left:1760px; top:230px; transform:rotate(-2deg);">
+          <div class="station-badge"><span class="num">1</span> <span class="badge-label">أولاً: مقدمة عامة</span></div>
+          <h2>مقدمة عامة: الأمن الغذائي العربي من التبعية إلى التكامل اللوجستي</h2>
+          <p class="subtitle">تداخل البعد الاقتصادي والسيادي في الوطن العربي في ظل الأزمات المركبة واضطراب سلاسل الإمداد العالمية</p>
+
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="panel emerald">
+              <h3>🌾 الأمن الغذائي كقضية سيادة وجودية</h3>
+              <ul class="clean-list">
+                <li>لم يعد الأمن الغذائي مجرد توفير سلع، بل مسألة وجودية ترتبط مباشرة باستقلالية القرار الوطني والاستقرار الاجتماعي.</li>
+                <li>تعاني المنطقة العربية من خصائص حرجة: <strong>شح المياه</strong> (800 م³/فرد مقابل 6,000 عالمياً)، و<strong>التصحر</strong> (فقدان 100 ألف هكتار سنوياً)، ونمو سكاني متسارع (+2% مقابل طلب غذائي +3–4%).</li>
+                <li>كشفت الصدمات العالمية (<strong>كوفيد-19</strong> و<strong>الأزمة الأوكرانية</strong>) هشاشة التبعية للأسواق الدولية وارتفاع تكاليف الشحن البحري.</li>
+              </ul>
+            </div>
+
+            <div class="panel amber">
+              <h3>🚢 التجارة البينية واللوجستيات كرافعة استراتيجية</h3>
+              <ul class="clean-list">
+                <li>تتيح التجارة الزراعية البينية استغلال الميزات النسبية عبر <strong>22 دولة عربية</strong> (تنوع مناخي، أراضٍ بكر، وقدرات مينائية).</li>
+                <li>رغم إلغاء الرسوم الجمركية في إطار <strong>GAFTA</strong>، تصطدم التجارة البينية باختناقات الموانئ والمعابر وضعف <strong>سلاسل التبريد</strong> وهدر حتى 30–45%.</li>
+                <li><strong>مقاربة الدراسة (القرار 1275):</strong> الربط بين التأصيل التجاري-اللوجستي وبناء منصة رقمية موحدة (<strong>ArabAgriTrade</strong>) لخفض التكاليف وتأمين الجودة.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi-pill amber"><strong>$36.2B+</strong><span>الفجوة الغذائية العربية (2022)</span></div>
+            <div class="kpi-pill"><strong>22 دولة</strong><span>نطاق التكامل العربي (GAFTA)</span></div>
+            <div class="kpi-pill blue"><strong>60%+</strong><span>نسبة استيراد الحبوب من الخارج</span></div>
+            <div class="kpi-pill amber"><strong>30–45%</strong><span>فاقد المحاصيل بسبب ضعف التبريد</span></div>
+          </div>
+        </section>
+
+        <!-- STATION 3: MAIN RESEARCH QUESTION -->
+        <section id="slide-3" class="station" data-step="2" data-group="1" data-x="3720" data-y="540" data-scale="0.96" data-rot="2" style="left:3180px; top:230px; transform:rotate(2deg);">
+          <div class="station-badge"><span class="num">2</span> <span class="badge-label">ثانياً: السؤال الرئيسي (الإشكالية المركزية)</span></div>
+          <h2>إشكالية الدراسة والسؤال الرئيسي</h2>
+          <p class="subtitle">التناقض الجوهري بين الطموح العربي للتكامل الغذائي (GAFTA 0%) والواقع اللوجستي والتجاري المتسم بالتشتت</p>
+
+          <div class="problem-box">
+            <strong>📌 السؤال الرئيسي للمذكرة:</strong><br>
+            «كيف يمكن لمقاربة تكاملية تجمع بين تسهيل التجارة الزراعية البينية وتطوير المنظومة اللوجستية والنقل الدولي أن تعالج الاختلالات الهيكلية في سلاسل الإمداد الغذائية العربية، وتساهم بفعالية في تقليص الفجوة الغذائية وتعزيز السيادة الوطنية في ظل الأزمات الجيوسياسية والمناخية الراهنة؟»
+          </div>
+
+          <div class="problem-box" style="border-right-color: var(--emerald-soft); background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(2, 132, 199, 0.14));">
+            <strong>🚀 البعد التطبيقي للمنصة (القرار الوزاري 1275 / 008):</strong><br>
+            «وكيف يمكن لمنصة رقمية عربية متكاملة <strong>B2B</strong> خفيفة الأصول (<strong>ArabAgriTrade</strong>)، تدمج بين إنترنت الأشياء لمراقبة التبريد (<strong>IoT Reefer Telemetry</strong>)، والعقود الزراعية الآجلة، ونظام الضمان التجاري المشترك (<strong>Escrow Hub</strong>)، والذكاء الاصطناعي، أن تخفض تكلفة الصفقات الزراعية البينية وتضمن جودة المحاصيل وتدعم تنويع الصادرات الجزائرية خارج المحروقات؟»
+          </div>
+
+          <div class="grid-3">
+            <div class="panel"><h3>⚖️ مفارقة GAFTA</h3><p>إلغاء الرسوم الجمركية نظرياً لم يقضِ على الحواجز غير الجمركية وازدواج الفحص عند المعابر.</p></div>
+            <div class="panel"><h3>❄️ نزيف سلاسل التبريد</h3><p>تلف 25–35% من السلع الطازجة بين مناطق الفائض ومناطق العجز لغياب التتبع الحراري.</p></div>
+            <div class="panel"><h3>💳 أزمة الثقة والسداد</h3><p>هيمنة الوسطاء (18–25% عمولات) وتعدد 11 عملة عربية وغياب الضمان المشروط بالجودة.</p></div>
+          </div>
+        </section>
+
+        <!-- STATION 4: SUB-QUESTIONS -->
+        <section id="slide-4" class="station" data-step="3" data-group="1" data-x="5140" data-y="540" data-scale="0.96" data-rot="-2" style="left:4600px; top:230px; transform:rotate(-2deg);">
+          <div class="station-badge"><span class="num">3</span> <span class="badge-label">ثالثاً: الأسئلة الفرعية للبحث</span></div>
+          <h2>الأسئلة الفرعية المنبثقة عن الإشكالية المركزية</h2>
+          <p class="subtitle">خمسة تساؤلات علمية تغطي الأبعاد الهيكلية، اللوجستية، المؤسسية، الرقمية، والأدائية + سؤال التحويل الرقمي 1275</p>
+
+          <div class="grid-2" style="gap:12px;">
+            <div class="hyp-chip">
+              <span class="hyp-code">س1</span>
+              <p><strong>بنية الفجوة الغذائية والصدمات:</strong> ما الخصائص الهيكلية للفجوة الغذائية العربية، وكيف أثرت الصدمات العالمية (كوفيد-19، الأزمة الأوكرانية) على استقرار سلاسل الإمداد نحو المنطقة العربية؟</p>
+            </div>
+            <div class="hyp-chip">
+              <span class="hyp-code">س2</span>
+              <p><strong>تنافسية البنية اللوجستية:</strong> ما الدور الذي تلعبه البنية التحتية اللوجستية (الموانئ، المعابر البرية، سلسلة التبريد) في تحديد تنافسية المنتجات الزراعية العربية داخل الأسواق البينية؟</p>
+            </div>
+            <div class="hyp-chip">
+              <span class="hyp-code">س3</span>
+              <p><strong>فعالية اتفاقية GAFTA:</strong> إلى أي مدى ساهمت منطقة التجارة الحرة العربية الكبرى في إزالة الحواجز غير الجمركية والاختناقات الإدارية، وما الفجوات القائمة في تسهيل التجارة؟</p>
+            </div>
+            <div class="hyp-chip">
+              <span class="hyp-code">س4</span>
+              <p><strong>التحول الرقمي واللوجستيات الذكية:</strong> كيف يمكن للتحول الرقمي واللوجستيات الذكية (IoT، البلوكشين، الذكاء الاصطناعي) بناء سلاسل إمداد غذائية أكثر مرونة وقدرة على امتصاص الصدمات؟</p>
+            </div>
+            <div class="hyp-chip">
+              <span class="hyp-code">س5</span>
+              <p><strong>تباين الأداء اللوجستي (LPI):</strong> ما أثر التباين في مؤشرات الأداء اللوجستي بين الدول العربية على تكافؤ الفرص في تحقيق التكامل الزراعي الإقليمي؟</p>
+            </div>
+            <div class="hyp-chip" style="border-color: rgba(251, 191, 36, 0.48); background: rgba(120, 53, 15, 0.22);">
+              <span class="hyp-code amber">س6</span>
+              <p><strong>التجسيد في ArabAgriTrade:</strong> كيف تترجم منصة رقمية B2B موحدة هذه الحلول إلى نموذج أعمال قابل للتطبيق والاستدامة المالية يخدم الفلاح والمصدر والمستورد؟</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- STATION 5: HYPOTHESES -->
+        <section id="slide-5" class="station" data-step="4" data-group="1" data-x="5140" data-y="1630" data-scale="0.96" data-rot="2" style="left:4600px; top:1320px; transform:rotate(2deg);">
+          <div class="station-badge"><span class="num">4</span> <span class="badge-label">رابعاً: فرضيات البحث</span></div>
+          <h2>فرضيات الدراسة العلمية والتطبيقية</h2>
+          <p class="subtitle">إجابات علمية مبدئية قيد الاختبار والتحقق الإحصائي والمقارن عبر التجارب العربية والمنصة الرقمية</p>
+
+          <div class="grid-2" style="gap:12px; margin-bottom:12px;">
+            <div class="hyp-chip">
+              <span class="hyp-code">ف1</span>
+              <p><strong>التجارة البينية والسيادة الغذائية:</strong> إن زيادة وتيرة التجارة الزراعية البينية وتعميق الاندماج الإقليمي يمثل المخرج الاستراتيجي الأنجع لتقليص التبعية الغذائية للخارج وضمان استقلالية القرار الوطني والسيادة القومية.</p>
+            </div>
+            <div class="hyp-chip">
+              <span class="hyp-code">ف2</span>
+              <p><strong>الاختناقات اللوجستية والهدر:</strong> تشكل الاختناقات اللوجستية في الموانئ والمعابر وارتفاع تكاليف النقل المبرد العائق الجوهري الذي يحد من انسيابية السلع الزراعية العربية ويؤدي إلى ارتفاع نسب الهدر والفاقد الغذائي.</p>
+            </div>
+            <div class="hyp-chip">
+              <span class="hyp-code">ف3</span>
+              <p><strong>تسهيل التجارة والمواصفات (SPS):</strong> إن النجاح في تفعيل تدابير تسهيل التجارة وتوحيد المواصفات الفنية والقياسية يُعد شرطاً لازماً لرفع كفاءة سلاسل القيمة الزراعية البينية وزيادة قدرتها التنافسية أمام السلع الأجنبية.</p>
+            </div>
+            <div class="hyp-chip">
+              <span class="hyp-code">ف4</span>
+              <p><strong>اللوجستيات الرقمية والمرونة:</strong> تساهم الاستثمارات في البنية التحتية اللوجستية الرقمية والممرات العابرة للحدود في بناء منظومة أمن غذائي عربي أكثر استدامة ومرونة تجاه الصدمات الخارجية والتقلبات المناخية.</p>
+            </div>
+          </div>
+
+          <div class="panel emerald">
+            <h3>💡 الفرضية التشغيلية للمؤسسة الناشئة (ArabAgriTrade — القرار 1275)</h3>
+            <p>إن توحيد الـ <strong>6 أدوار</strong> (المزارع، المصدر، المستورد، الناقل المبرد، البنك، والرقابة) ضمن منصة رقمية B2B واحدة مدعومة بحساب ضمان <strong>Escrow</strong> وحساسات <strong>IoT</strong> وحاسبة <strong>GAFTA 0%</strong> يخفض تكلفة الوساطة بنسبة 18–25% ويقلص تلف الشحنات إلى أقل من 3%.</p>
+          </div>
+        </section>
+
+        <!-- STATION 6: IMPORTANCE & RESEARCH GAP -->
+        <section id="slide-6" class="station" data-step="5" data-group="2" data-x="3720" data-y="1630" data-scale="0.96" data-rot="-2" style="left:3180px; top:1320px; transform:rotate(-2deg);">
+          <div class="station-badge"><span class="num">5</span> <span class="badge-label">خامساً: أهمية البحث والفجوة البحثية</span></div>
+          <h2>أهمية الدراسة وتشخيص الفجوة البحثية (Research Gap)</h2>
+          <p class="subtitle">سد ثغرة معرفية وتطبيقية بين الدراسات الزراعية الإنتاجية، الدراسات الجمركية، وأدبيات سلاسل الإمداد الذكية</p>
+
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div class="panel">
+              <h3>1️⃣ دراسات المنظور الإنتاجي</h3>
+              <ul class="clean-list">
+                <li><strong>AOAD (2023–2024):</strong> رصدت حجم الفجوة الغذائية وإحصاءات الحبوب لكنها بقيت وصفية دون حلول لوجستية.</li>
+                <li><strong>العلي (2022):</strong> كشفت عن فاقد غذائي يصل إلى <strong>45%</strong> ما بعد الحصاد لضعف التبريد والتخزين.</li>
+              </ul>
+            </div>
+
+            <div class="panel">
+              <h3>2️⃣ دراسات التكامل التجاري</h3>
+              <ul class="clean-list">
+                <li><strong>السعيد (2021):</strong> رصدت نمو التجارة في GAFTA لكنها لم تتعمق في الحواجز غير الجمركية.</li>
+                <li><strong>Boughanmi (2022):</strong> ركزت على الأطر القانونية واتفاقية تسهيل التجارة TFA دون البعد الميداني للموانئ.</li>
+              </ul>
+            </div>
+
+            <div class="panel">
+              <h3>3️⃣ دراسات البعد اللوجستي</h3>
+              <ul class="clean-list">
+                <li><strong>المحمدي (2022) والشمري (2025) وRawoof (2026):</strong> ركزت على المرونة اللوجستية والذكاء الاصطناعي في الخليج، دون تعميم تكاملي عربي شامل.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel orange">
+              <h3>🕳️ الفجوة البحثية المكتشفة</h3>
+              <p>ندرة الدراسات العربية التي تربط تكاملياً بين <strong>الأداء اللوجستي (LPI 2.0 &amp; GLPI)</strong> و<strong>التجارة البينية</strong> في ظل <strong>«الأزمات المركبة» (Polycrises)</strong>، مع غياب التحويل البرمجي المباشر لتوصياتها إلى منصة B2B عملية.</p>
+            </div>
+            <div class="panel emerald">
+              <h3>✨ الأهمية العلمية والعملية للدراسة</h3>
+              <p>الانتقال من مقاربة «الأمن الغذائي المستورد» إلى «السيادة الغذائية العربية المشتركة»، وتقديم خريطة طريق تنفيذية 2030 تتوج بنموذج أولي حي لمنصة <strong>ArabAgriTrade</strong> يربط 22 دولة عربية.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- STATION 7: RESEARCH OBJECTIVES -->
+        <section id="slide-7" class="station" data-step="6" data-group="2" data-x="2300" data-y="1630" data-scale="0.96" data-rot="2" style="left:1760px; top:1320px; transform:rotate(2deg);">
+          <div class="station-badge"><span class="num">6</span> <span class="badge-label">سادساً: أهداف البحث</span></div>
+          <h2>الأهداف العلمية والتطبيقية والاستراتيجية للبحث</h2>
+          <p class="subtitle">توحيد الغاية الأكاديمية (تشخيص الفجوة واقتراح نموذج التكامل) مع الغاية الابتكارية (القرار الوزاري 1275)</p>
+
+          <div class="grid-2">
+            <div class="panel emerald">
+              <h3>🎓 الأهداف الأكاديمية والتحليلية</h3>
+              <ul class="clean-list">
+                <li><strong>1. التأصيل المفاهيمي:</strong> تتبع تطور مدارس الأمن الغذائي (1974–2026) والتمييز الدقيق بينه وبين «السيادة الغذائية».</li>
+                <li><strong>2. تشخيص الفجوة الغذائية:</strong> تحليل العجز السلعي في الحبوب (56% ثم 47%)، الزيوت، السكر، واللحوم وتمركزه الجغرافي.</li>
+                <li><strong>3. تقييم أداء GAFTA:</strong> رصد ظاهرة «أوعية المعكرونة» (Spaghetti Bowl) والحواجز الفنية SPS في المعابر.</li>
+                <li><strong>4. المقارنة المرجعية:</strong> استخلاص نموذج تكامل عربي من تجارب <strong>المغرب، مصر، السعودية، والجزائر</strong>.</li>
+              </ul>
+            </div>
+
+            <div class="panel amber">
+              <h3>🚀 الأهداف التطبيقية والريادية (2026–2030)</h3>
+              <ul class="clean-list">
+                <li><strong>1. بناء منصة ArabAgriTrade:</strong> توفير سوق رقمي B2B بـ 12 موديولاً يربط 6 أدوار في 22 دولة عربية.</li>
+                <li><strong>2. ترقية الصادرات الجزائرية:</strong> تمكين منتجي تمور دقلة نور (بسكرة)، زيت الزيتون، والخضروات من ولوج أسواق الخليج.</li>
+                <li><strong>3. أهداف كمية (3 سنوات):</strong> توثيق +480 إلى 1,500 مورّد، تداول 65,000+ طن بقيمة تفوق <strong>$124M+</strong>.</li>
+                <li><strong>4. خفض الهدر والمخاطر:</strong> تقليص تلف شحنات التبريد إلى أقل من <strong>3%</strong> وتحييد مخاطر السداد بـ Escrow.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- STATION 8: METHODOLOGY -->
+        <section id="slide-8" class="station" data-step="7" data-group="2" data-x="880" data-y="1630" data-scale="0.96" data-rot="-2" style="left:340px; top:1320px; transform:rotate(-2deg);">
+          <div class="station-badge"><span class="num">7</span> <span class="badge-label">سابعاً: المنهج المتبع، الحدود، والصعوبات</span></div>
+          <h2>المقاربة المنهجية المتعددة وحدود البحث وصعوباته</h2>
+          <p class="subtitle">توظيف أربعة مناهج علمية متكاملة نظراً للطابع متعدد التخصصات (الاقتصاد الدولي، اللوجستيك، والرقمنة)</p>
+
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="panel emerald">
+              <h3>🔬 المناهج الأربعة المعتمدة</h3>
+              <ul class="clean-list">
+                <li><strong>1. المنهج الوصفي التفصيلي:</strong> توصيف واقع الأمن الغذائي وتطور الفجوة والتجارة البينية اعتماداً على تقارير AOAD وFAO.</li>
+                <li><strong>2. المنهج التحليلي الاستنباطي:</strong> قياس العلاقة الارتباطية بين المتغيرات اللوجستية (تكلفة الشحن، زمن العبور) وحجم التبادل البيني.</li>
+                <li><strong>3. المنهج المقارن متعدد المستويات:</strong> مقارنة الأقاليم العربية وتجارب (المغرب، مصر، السعودية، الجزائر) ومقارنة GAFTA بالتكتلات الدولية.</li>
+                <li><strong>4. المقاربة النظمية (Systems Planning):</strong> تحليل سلسلة الإمداد كمنظومة مترابطة من الحقل إلى المستهلك لكشف نقاط الاختناق.</li>
+              </ul>
+            </div>
+
+            <div class="panel blue">
+              <h3>📍 حدود الدراسة وصعوبات البحث</h3>
+              <ul class="clean-list">
+                <li><strong>الحدود الزمانية:</strong> الفترة الممتدة من <strong>2000 إلى 2025</strong> (مع إسقاط تنفيذي للخطة 2026–2030).</li>
+                <li><strong>الحدود المكانية:</strong> الوطن العربي (22 دولة) مع تركيز على أقطاب الاستيراد (الخليج) والتصدير، و4 تجارب رائدة.</li>
+                <li><strong>الحدود الموضوعية:</strong> التجارة البينية، المنظومة اللوجستية، والإطار القانوني GAFTA (باستثناء الصراعات السياسية البحتة).</li>
+                <li><strong>صعوبات البحث:</strong> تفاوت منهجيات الإحصاء العربي، قلة الدراسات الميدانية للموانئ، تضارب المصادر، وتحديث مؤشرات LPI.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- STATION 9: RESEARCH STRUCTURE & 4 ARAB CASES -->
+        <section id="slide-9" class="station" data-step="8" data-group="2" data-x="880" data-y="2730" data-scale="0.96" data-rot="2" style="left:340px; top:2420px; transform:rotate(2deg);">
+          <div class="station-badge"><span class="num">8</span> <span class="badge-label">ثامناً: هيكل البحث العام والتجارب العربية الأربع</span></div>
+          <h2>الهيكل العام للمذكرة ومقارنة التجارب اللوجستية العربية</h2>
+          <p class="subtitle">بناء هيكلي متدرج من التأصيل المفاهيمي في الفصل الأول إلى التحليل الكمي والمقارن في الفصل الثاني</p>
+
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="panel emerald">
+              <h3>📖 الفصل الأول: الإطار النظري والمفاهيمي (4 مباحث)</h3>
+              <ul class="clean-list">
+                <li><strong>المبحث 1:</strong> الأمن الغذائي: المدارس الفكرية، السيادة الغذائية، الأبعاد الأربعة، وتشخيص الفجوة.</li>
+                <li><strong>المبحث 2:</strong> التجارة الزراعية البينية كمدخل للتكامل الاقتصادي واستغلال الميزات النسبية.</li>
+                <li><strong>المبحث 3:</strong> الأبعاد اللوجستية والخدماتية (الموانئ، النقل المبرد، التخزين، التحول الرقمي).</li>
+                <li><strong>المبحث 4:</strong> الأطر القانونية والمؤسسية المنظمة للتجارة البينية (GAFTA، SPS، TFA).</li>
+              </ul>
+            </div>
+
+            <div class="panel blue">
+              <h3>📊 الفصل الثاني: الدراسة التحليلية والمقارنة (3 مباحث)</h3>
+              <ul class="clean-list">
+                <li><strong>المبحث 1:</strong> واقع التجارة الزراعية العربية البينية: تحليل المؤشرات، الهيكل السلعي، والتمركز الجغرافي.</li>
+                <li><strong>المبحث 2:</strong> توصيف الفجوة الغذائية العربية وأثر التجارة البينية في تقليصها مقارنة بالاستيراد.</li>
+                <li><strong>المبحث 3:</strong> دراسة مقارنة للتجارب العربية الرائدة في تطوير اللوجستيك الغذائي + المخطط التطبيقي.</li>
+              </ul>
+            </div>
+          </div>
+
+          <table class="mini-table" style="background:rgba(15,36,31,0.75); border-radius:12px; overflow:hidden;">
+            <thead>
+              <tr><th>الدولة</th><th>المشروع الرائد</th><th>الابتكار اللوجستي</th><th>الأثر والمؤشر المرجعي</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>🇲🇦 <strong>المغرب</strong></td><td>ميناء طنجة المتوسط + المخطط الأخضر</td><td>بوابة المجتمع المينائي (Smart Port) + Agripoles</td><td>+9M حاوية/سنة · وصول الصادرات في &lt; 48 ساعة</td></tr>
+              <tr><td>🇪🇬 <strong>مصر</strong></td><td>المشروع القومي للصوامع الذكية</td><td>50+ صومعة مرتبطة رقمياً + 14 منطقة لوجستية</td><td>خفض الهدر من 15% إلى &lt; 3% · سعة 5M طن</td></tr>
+              <tr><td>🇸🇦 <strong>السعودية</strong></td><td>رؤية 2030 · منصة «فسح» وSAGO</td><td>تخليص إلكتروني مسبق + ذكاء اصطناعي ولوجستيك أخضر</td><td>تقليص زمن التخليص من أيام إلى ساعات (-15% تكلفة)</td></tr>
+              <tr><td>🇩🇿 <strong>الجزائر</strong></td><td>ميناء الحمدانية + الطريق العابر للصحراء</td><td>مياه عميقة (غاطس 20م) + ممر غذائي نحو الساحل</td><td>قدرة 6M حاوية · خفض تكاليف الاستيراد بـ 20–30%</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- STATION 10: PLATFORM PRESENTATION (ArabAgriTrade) -->
+        <section id="slide-10" class="station" data-step="9" data-group="2" data-x="2300" data-y="2730" data-scale="0.96" data-rot="-2" style="left:1760px; top:2420px; transform:rotate(-2deg);">
+          <div class="station-badge"><span class="num">★</span> <span class="badge-label">تقديم المنصة التطبيقية · القرار 1275 / 008</span></div>
+          <h2>منصة «سوقنا الزراعي العربي | ArabAgriTrade» (النموذج الأولي MVP)</h2>
+          <p class="subtitle">منصة B2B خفيفة الأصول تدمج 12 موديولاً وظيفياً و6 أدوار تفاعلية و11 عملة عربية باللغات العربية والإنجليزية والفرنسية</p>
+
+          <div class="grid-3" style="margin-bottom:11px;">
+            <div class="panel emerald">
+              <h3>🧩 الوحدات الـ 12 والأدوار الـ 6</h3>
+              <ul class="clean-list">
+                <li><strong>6 أدوار فورية:</strong> 🌾 مزارع، 🚢 مصدر، 🛒 مستورد، ❄️ ناقل مبرد، 🏦 بنك ممول، 🛡️ إدارة KYC/KYB.</li>
+                <li><strong>السوق B2B:</strong> 10 تصنيفات + مقارنة 4 منتجات + مناقصات RFQs + عقود آجلة بـ 4 محطات.</li>
+                <li><strong>خريطة 22 دولة:</strong> ممرات الشحن، الفائض/العجز، والمناخ.</li>
+              </ul>
+            </div>
+
+            <div class="panel blue">
+              <h3>❄️ التبريد IoT، الضمان وGAFTA</h3>
+              <ul class="clean-list">
+                <li><strong>Cold-Chain IoT:</strong> تتبع حراري ورطوبة حية للحاويات ومنع تلف المحاصيل.</li>
+                <li><strong>FinTech &amp; Escrow:</strong> حجز الأموال لحين فحص الجودة + عقود السَّلَم + محول 11 عملة.</li>
+                <li><strong>GAFTA 0% &amp; AI:</strong> حاسبة إعفاء جمركي، خزينة وثائق، مستشار ذكي AI، ومحرك Arbitrage.</li>
+              </ul>
+            </div>
+
+            <div class="panel amber">
+              <h3>💰 النموذج الاقتصادي والأهداف</h3>
+              <ul class="clean-list">
+                <li><strong>الإيرادات:</strong> عمولات صفقات Escrow (1–2.5%) + اشتراكات SaaS + وساطة تبريد + تمويل بنكي.</li>
+                <li><strong>السوق (TAM/SAM):</strong> +$110B كلي / ~$18B متاح / مستهدف <strong>+$124M</strong>.</li>
+                <li><strong>توفير للعملاء:</strong> إلغاء عمولات الوسطاء (18–25%) وإعفاء 0% GAFTA.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="eco-links-bar">
+            <button type="button" class="eco-pill amber js-open-video">🎥 تشغيل فيديو شرح المنصة (4 دقائق باللكنة القريبة للجزائرية)</button>
+            <a class="eco-pill" href="index.html">🚀 تجربة المنصة الحية الآن (ArabAgriTrade)</a>
+          </div>
+        </section>
+
+        <!-- STATION 11: CONCLUSION, RESULTS & HYPOTHESES -->
+        <section id="slide-11" class="station" data-step="10" data-group="3" data-x="3720" data-y="2730" data-scale="0.96" data-rot="2" style="left:3180px; top:2420px; transform:rotate(2deg);">
+          <div class="station-badge"><span class="num">9</span> <span class="badge-label">تاسعاً: الخاتمة والنتائج ومناقشة الفرضيات</span></div>
+          <h2>أهم النتائج المتوصل إليها وتقييم الفرضيات العلمية</h2>
+          <p class="subtitle">«الأمن الغذائي العربي هو أمن لوجستي وتجاري في جوهره» — التحقق الكمي من إشكالية المذكرة وفرضياتها</p>
+
+          <div class="grid-2">
+            <div class="panel emerald">
+              <h3>✅ خلاصة النتائج وتأكيد الفرضيات (ف1–ف4)</h3>
+              <ul class="clean-list" style="margin-bottom:8px;">
+                <li><strong>طفرة كمية لكنها هامشية في السلع السيادية:</strong> نمت التجارة البينية بنسبة <strong>467.2%</strong> (من 5.31 مليار$ سنة 2000 إلى 30.12 مليار$ سنة 2014)، لكن العرب يستوردون <strong>+90%</strong> من القمح والزيوت من الخارج.</li>
+                <li><strong>ف1 (ثبتت جزئياً):</strong> التجارة البينية خيار استراتيجي لكن تفعيلها يتطلب توجيه الاستثمار نحو السلع السيادية.</li>
+                <li><strong>ف2 و ف3 (ثبتت بالكامل):</strong> التكاليف اللوجستية والحواجز غير الجمركية (SPS) هما العائق الرئيسي، ومعالجتهما تخفض الأسعار <strong>10–20%</strong> وترفع التبادل <strong>20–30%</strong>.</li>
+                <li><strong>ف4 (ثبتت بالكامل):</strong> الرقمنة اللوجستية والموانئ الذكية تحقق عائداً أعلى ومرونة أكبر أمام الصدمات.</li>
+              </ul>
+            </div>
+
+            <div class="panel">
+              <h3>📈 مؤشرات المذكرة (نسب الاكتفاء ونمو التجارة البينية)</h3>
+              <svg viewBox="0 0 460 198" style="width:100%; height:auto; display:block;">
+                <text x="230" y="16" fill="#fde68a" font-size="11.5" font-weight="bold" text-anchor="middle">معدلات الاكتفاء الذاتي (%) حسب الجدول (03) وتطور التجارة البينية (مليار$)</text>
+                <line x1="42" y1="30" x2="42" y2="152" stroke="#475569" stroke-width="1.5"/>
+                <line x1="42" y1="152" x2="440" y2="152" stroke="#475569" stroke-width="1.5"/>
+                <line x1="42" y1="92" x2="440" y2="92" stroke="#334155" stroke-dasharray="4 4"/>
+                <!-- Bars: Vegetables 102.2%, Fruits 99.6%, Legumes 56.3%, Cereals 44.6%, Oils 33.8%, Sugar 26.3% -->
+                <rect x="56" y="42" width="40" height="110" rx="5" fill="#10b981"/>
+                <text x="76" y="36" fill="#6ee7b7" font-size="10.5" font-weight="bold" text-anchor="middle">102.2%</text>
+                <text x="76" y="168" fill="#cbd5e1" font-size="10" text-anchor="middle">الخضر</text>
+
+                <rect x="118" y="45" width="40" height="107" rx="5" fill="#34d399"/>
+                <text x="138" y="39" fill="#6ee7b7" font-size="10.5" font-weight="bold" text-anchor="middle">99.6%</text>
+                <text x="138" y="168" fill="#cbd5e1" font-size="10" text-anchor="middle">الفاكهة</text>
+
+                <rect x="180" y="91" width="40" height="61" rx="5" fill="#38bdf8"/>
+                <text x="200" y="85" fill="#7dd3fc" font-size="10.5" font-weight="bold" text-anchor="middle">56.3%</text>
+                <text x="200" y="168" fill="#cbd5e1" font-size="10" text-anchor="middle">البقوليات</text>
+
+                <rect x="242" y="104" width="40" height="48" rx="5" fill="#f59e0b"/>
+                <text x="262" y="98" fill="#fde68a" font-size="10.5" font-weight="bold" text-anchor="middle">44.6%</text>
+                <text x="262" y="168" fill="#cbd5e1" font-size="10" text-anchor="middle">الحبوب</text>
+
+                <rect x="304" y="116" width="40" height="36" rx="5" fill="#fb923c"/>
+                <text x="324" y="110" fill="#fdba74" font-size="10.5" font-weight="bold" text-anchor="middle">33.8%</text>
+                <text x="324" y="168" fill="#cbd5e1" font-size="10" text-anchor="middle">الزيوت</text>
+
+                <rect x="366" y="124" width="40" height="28" rx="5" fill="#ef4444"/>
+                <text x="386" y="118" fill="#fca5a5" font-size="10.5" font-weight="bold" text-anchor="middle">26.3%</text>
+                <text x="386" y="168" fill="#cbd5e1" font-size="10" text-anchor="middle">السكر</text>
+
+                <text x="230" y="190" fill="#94a3b8" font-size="10.5" text-anchor="middle">نمو التجارة البينية (الجدول 01): $5.31B (2000) ← $10.42B (2010) ← $30.12B (2014)</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- STATION 12: RECOMMENDATIONS & CLOSING -->
+        <section id="slide-12" class="station" data-step="11" data-group="3" data-x="5140" data-y="2730" data-scale="0.96" data-rot="-2" style="left:4600px; top:2420px; transform:rotate(-2deg);">
+          <div class="station-badge"><span class="num">✓</span> <span class="badge-label">الخاتمة: التوصيات الاستراتيجية وخارطة الطريق 2030</span></div>
+          <h2>التوصيات العملية وشكر لجنة المناقشة الموقرة</h2>
+          <p class="subtitle">حزمة توصيات تنفيذية (2030) لتحويل اللوجستيات والتجارة البينية إلى درع للسيادة الغذائية العربية</p>
+
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div class="panel emerald">
+              <h3>⚙️ 1. توصيات لوجستية وتقنية</h3>
+              <ul class="clean-list">
+                <li><strong>الجمارك الذكية والنافذة الواحدة:</strong> الربط الإلكتروني وتقليص التخليص من أيام إلى دقائق.</li>
+                <li><strong>الممرات الخضراء (Green Lanes):</strong> أولوية العبور والتفتيش المسبق للسلع الغذائية.</li>
+                <li><strong>صوامع رقمية واللوجستيات 4.0:</strong> تعميم <strong>IoT</strong> والبلوكشين والذكاء الاصطناعي و«سكة حديد الأمن الغذائي».</li>
+              </ul>
+            </div>
+
+            <div class="panel blue">
+              <h3>🏛️ 2. توصيات سياسية وتكاملية</h3>
+              <ul class="clean-list">
+                <li><strong>الاتحاد الجمركي العربي:</strong> توحيد التعرفة الخارجية وتقوية التفاوض في سوق الحبوب.</li>
+                <li><strong>هيئة عربية موحدة لسلامة الغذاء:</strong> الاعتراف المتبادل بشهادات المختبرات (SPS).</li>
+                <li><strong>الاستثمار في «سلة الغذاء»:</strong> استصلاح 10M هكتار (السودان، المغرب، العراق) ومحكمة تجارية عربية.</li>
+              </ul>
+            </div>
+
+            <div class="panel amber">
+              <h3>💳 3. توصيات اقتصادية وتمويلية</h3>
+              <ul class="clean-list">
+                <li><strong>بنك التنمية الزراعية اللوجستي:</strong> برأسمال 10 مليار$ لتمويل أساطيل التبريد.</li>
+                <li><strong>إلغاء الضرائب اللوجستية الخفية:</strong> توحيد رسوم الموانئ والمعابر.</li>
+                <li><strong>تعميم المنصات الرقمية B2B:</strong> دعم <strong>ArabAgriTrade</strong> لربط المنتجين بالمصدرين وتقليص الهدر.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="panel" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; border-color: rgba(52,211,153,0.45);">
+            <div>
+              <h3 style="margin-bottom:4px;">🙏 شكر وتقدير للجنة المناقشة والمشرفة الدكتورة طبني مريم</h3>
+              <p>أهم المراجع: AOAD (2023–2024) · FAO (2023) · World Bank LPI 2.0 (2025) · Boughanmi (2022) · Christopher (2023) · Rawoof (2026) · السعيد (2021) · القحطاني (2024) · النجار (2023).</p>
+            </div>
+            <div class="eco-links-bar" style="margin-top:0;">
+              <button type="button" class="eco-pill amber js-open-video">🎥 تشغيل فيديو شرح المنصة (4 د)</button>
+              <a class="eco-pill" href="index.html">🚀 العودة لمنصة ArabAgriTrade</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <nav class="hud-bottom" aria-label="التحكم في العرض">
+      <button id="prevBtn" class="hud-btn" type="button" title="السابق">❮ السابق</button>
+      <div id="stepDots" class="step-dots"></div>
+      <span id="slideCounter" class="slide-counter">1 / 12</span>
+      <button id="nextBtn" class="hud-btn primary" type="button" title="التالي">التالي ❯</button>
+    </nav>
+
+    <!-- Video Modal embedded inside Prezi presentation -->
+    <div id="videoModal" class="modal-backdrop" aria-hidden="true">
+      <div class="modal-card video-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;">🎥 الفيديو التوضيحي الشامل لمنصة «سوقنا الزراعي العربي | ArabAgriTrade» (4 دقائق)</h3>
+            <p style="margin:4px 0 0; font-size:12.5px; color:#94a3b8;">شرح تفاعلي لوظائف الأزرار والأيقونات، طريقة التسجيل، والرؤية الكبرى للمشروع عند انضمام المتعاملين</p>
+          </div>
+          <button id="closeVideoBtn" class="hud-btn danger" type="button">✕ إغلاق</button>
+        </div>
+        <div style="position:relative; border-radius:16px; overflow:hidden; background:#000; border:1px solid rgba(52,211,153,0.4);">
+          <video id="demoVideoPlayer" controls playsinline preload="metadata" style="width:100%; max-height:70vh; display:block;">
+            <source src="platform-demo-video.mp4" type="video/mp4" />
+            متصفحك لا يدعم تشغيل الفيديو HTML5.
+          </video>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:12px;">
+          <span style="font-size:12px; color:#6ee7b7;">💡 ملاحظة: يمكنك تكبير الفيديو بملء الشاشة أو العودة للمنصة الحية لتجربة الأزرار مباشرة.</span>
+          <a class="eco-pill" href="index.html">🚀 تجربة المنصة الحية الآن</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cover Metadata Modal -->
+    <div id="metaModal" class="modal-backdrop" aria-hidden="true">
+      <div class="modal-card">
+        <h3>📝 تعديل سريع لبيانات بطاقة العنوان</h3>
+        <form id="metaForm" class="form-grid">
+          <label>الجامعة<input name="university" required /></label>
+          <label>الكلية والتخصص<input name="faculty" required /></label>
+          <label>اسم الطالب صاحب المشروع<input name="student" required /></label>
+          <label>اسم المشرف الرئيسي<input name="supervisor" required /></label>
+          <label>السنة الجامعية<input name="year" required /></label>
+          <label>الإطار التنظيمي / اللجنة<input name="committee" required /></label>
+          <div class="modal-actions" style="grid-column: 1 / -1;">
+            <button id="closeMetaBtn" class="hud-btn" type="button">إلغاء</button>
+            <button class="hud-btn primary" type="submit">حفظ وتحديث</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        const world = document.getElementById("world");
+        const viewport = document.getElementById("viewport");
+        const stations = Array.from(document.querySelectorAll(".station"));
+        const stepDotsEl = document.getElementById("stepDots");
+        const slideCounterEl = document.getElementById("slideCounter");
+        const autoplayBtn = document.getElementById("autoplayBtn");
+        const autoplayBar = document.getElementById("autoplayBar");
+        const speedSelect = document.getElementById("speedSelect");
+        const overviewBtn = document.getElementById("overviewBtn");
+        const toggleEditModeBtn = document.getElementById("toggleEditModeBtn");
+        const finishEditBtn = document.getElementById("finishEditBtn");
+        const resetEditsBtn = document.getElementById("resetEditsBtn");
+        const indexDrawer = document.getElementById("indexDrawer");
+        const toggleIndexBtn = document.getElementById("toggleIndexBtn");
+        const closeIndexBtn = document.getElementById("closeIndexBtn");
+        const videoModal = document.getElementById("videoModal");
+        const demoVideoPlayer = document.getElementById("demoVideoPlayer");
+        const closeVideoBtn = document.getElementById("closeVideoBtn");
+        const openVideoBtn = document.getElementById("openVideoBtn");
+
+        const META_STORAGE_KEY = "arabagritrade-defense-meta-v1";
+        const CONTENT_STORAGE_KEY = "arabagritrade-defense-content-v1";
+        const EDITABLE_SELECTOR = [
+          "h1", "h2", "h3", ".subtitle", ".tag-1275", ".badge-label",
+          ".ministry-text strong", ".ministry-text span",
+          ".emblem-label strong", ".emblem-label span",
+          ".meta-card small", ".meta-card strong",
+          ".kpi-pill strong", ".kpi-pill span",
+          ".problem-box", ".hyp-code", ".hyp-chip p",
+          ".panel p", ".panel li",
+          "table.mini-table th", "table.mini-table td",
+          ".jnum", ".jtext"
+        ].join(", ");
+
+        const defaultStationsHTML = stations.map((st) => st.innerHTML);
+
+        let currentIndex = 0;
+        let isOverview = false;
+        let isEditMode = false;
+        let autoplayTimer = null;
+        let progressInterval = null;
+        let saveDebounce = null;
+
+        function openVideoModal() {
+          stopAutoplay();
+          videoModal.classList.add("open");
+          videoModal.setAttribute("aria-hidden", "false");
+          if (demoVideoPlayer) {
+            demoVideoPlayer.play().catch(() => {});
+          }
+        }
+
+        function closeVideoModal() {
+          videoModal.classList.remove("open");
+          videoModal.setAttribute("aria-hidden", "true");
+          if (demoVideoPlayer) {
+            demoVideoPlayer.pause();
+          }
+        }
+
+        openVideoBtn.addEventListener("click", openVideoModal);
+        closeVideoBtn.addEventListener("click", closeVideoModal);
+        videoModal.addEventListener("click", (e) => {
+          if (e.target === videoModal) closeVideoModal();
+        });
+
+        function buildNavigationControls() {
+          stepDotsEl.innerHTML = "";
+          const g1 = document.getElementById("drawerSlidesGroup1");
+          const g2 = document.getElementById("drawerSlidesGroup2");
+          const g3 = document.getElementById("drawerSlidesGroup3");
+          g1.innerHTML = "";
+          g2.innerHTML = "";
+          g3.innerHTML = "";
+
+          stations.forEach((st, idx) => {
+            const title = st.querySelector("h2, h1")?.textContent?.trim() || `المحطة ${idx + 1}`;
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "step-dot";
+            btn.textContent = String(idx + 1);
+            btn.title = title;
+            btn.addEventListener("click", () => {
+              stopAutoplay();
+              goToStation(idx);
+            });
+            stepDotsEl.appendChild(btn);
+
+            const dItem = document.createElement("button");
+            dItem.type = "button";
+            dItem.className = "drawer-item";
+            dItem.dataset.stepIndex = String(idx);
+            dItem.innerHTML = `<span class="dnum">${idx + 1}</span><span>${title}</span>`;
+            dItem.addEventListener("click", () => {
+              stopAutoplay();
+              goToStation(idx);
+              indexDrawer.classList.remove("open");
+            });
+
+            const grp = st.dataset.group || "1";
+            if (grp === "2") g2.appendChild(dItem);
+            else if (grp === "3") g3.appendChild(dItem);
+            else g1.appendChild(dItem);
+          });
+        }
+
+        function drawFlightPaths() {
+          const svg = document.getElementById("flightPaths");
+          let html = `
+            <defs>
+              <linearGradient id="pathGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#34d399" stop-opacity="0.8"/>
+                <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.72"/>
+                <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.82"/>
+              </linearGradient>
+              <marker id="arrowHead" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+                <path d="M 0 1 L 9 5 L 0 9 z" fill="#34d399" opacity="0.88"/>
+              </marker>
+            </defs>
+          `;
+          for (let i = 0; i < stations.length - 1; i++) {
+            const a = { x: Number(stations[i].dataset.x), y: Number(stations[i].dataset.y) };
+            const b = { x: Number(stations[i + 1].dataset.x), y: Number(stations[i + 1].dataset.y) };
+            const sameRow = Math.abs(a.y - b.y) < 120;
+            const mx = (a.x + b.x) / 2 + (sameRow ? 0 : (a.x > 3000 ? 220 : -220));
+            const my = (a.y + b.y) / 2 + (sameRow ? (i % 2 === 0 ? -90 : 90) : 0);
+            html += `<path d="M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" fill="none" stroke="url(#pathGrad)" stroke-width="4" stroke-dasharray="14 10" marker-end="url(#arrowHead)" />`;
+          }
+          svg.innerHTML = html;
+        }
+
+        function updateCameraToStation(index) {
+          const st = stations[index];
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const cx = Number(st.dataset.x);
+          const cy = Number(st.dataset.y);
+          const rot = Number(st.dataset.rot || 0);
+          const baseScale = Number(st.dataset.scale || 1);
+          const fitScale = Math.min((vw * 0.88) / 1080, (vh * 0.78) / 640) * baseScale;
+          const rad = (-rot * Math.PI) / 180;
+          const cos = Math.cos(rad);
+          const sin = Math.sin(rad);
+          const tx = vw / 2 - (cx * cos - cy * sin) * fitScale;
+          const ty = vh / 2 - (cx * sin + cy * cos) * fitScale;
+          world.style.transform = `translate(${tx}px, ${ty}px) scale(${fitScale}) rotate(${-rot}deg)`;
+        }
+
+        function enterOverview() {
+          isOverview = true;
+          overviewBtn.classList.add("active");
+          stations.forEach((s) => s.classList.remove("active"));
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const scale = Math.min((vw * 0.92) / 5600, (vh * 0.84) / 3200);
+          const tx = (vw - 6100 * scale) / 2;
+          const ty = (vh - 3400 * scale) / 2;
+          world.style.transform = `translate(${tx}px, ${ty}px) scale(${scale}) rotate(0deg)`;
+        }
+
+        function goToStation(index, updateHash = true) {
+          currentIndex = Math.max(0, Math.min(stations.length - 1, index));
+          isOverview = false;
+          overviewBtn.classList.remove("active");
+          stations.forEach((st, i) => st.classList.toggle("active", i === currentIndex));
+          Array.from(stepDotsEl.children).forEach((dot, i) => dot.classList.toggle("active", i === currentIndex));
+          document.querySelectorAll(".drawer-item[data-step-index]").forEach((el) => {
+            el.classList.toggle("active", Number(el.dataset.stepIndex) === currentIndex);
+          });
+          slideCounterEl.textContent = `${currentIndex + 1} / ${stations.length}`;
+          updateCameraToStation(currentIndex);
+          if (updateHash && history.replaceState) {
+            history.replaceState(null, "", `#slide-${currentIndex + 1}`);
+          }
+        }
+
+        function nextStation() {
+          if (isOverview) { goToStation(currentIndex); return; }
+          if (currentIndex < stations.length - 1) goToStation(currentIndex + 1);
+          else enterOverview();
+        }
+
+        function prevStation() {
+          if (isOverview) { goToStation(currentIndex); return; }
+          if (currentIndex > 0) goToStation(currentIndex - 1);
+          else enterOverview();
+        }
+
+        function saveStationsToStorage() {
+          try {
+            const payload = stations.map((st) => {
+              const clone = st.cloneNode(true);
+              clone.querySelectorAll("[contenteditable]").forEach((el) => el.removeAttribute("contenteditable"));
+              clone.querySelectorAll("[data-editable]").forEach((el) => el.removeAttribute("data-editable"));
+              return clone.innerHTML;
+            });
+            localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(payload));
+          } catch {}
+        }
+
+        function loadStationsFromStorage() {
+          try {
+            const saved = JSON.parse(localStorage.getItem(CONTENT_STORAGE_KEY) || "null");
+            if (Array.isArray(saved) && saved.length === stations.length) {
+              stations.forEach((st, idx) => {
+                if (typeof saved[idx] === "string" && saved[idx].trim()) {
+                  st.innerHTML = saved[idx];
+                }
+              });
+            }
+          } catch {}
+        }
+
+        function applyEditMode(enabled) {
+          isEditMode = enabled;
+          document.body.classList.toggle("edit-mode", enabled);
+          toggleEditModeBtn.classList.toggle("active", enabled);
+          toggleEditModeBtn.textContent = enabled ? "✓ إنهاء التعديل" : "✏️ تعديل النصوص";
+
+          stations.forEach((st) => {
+            st.querySelectorAll(EDITABLE_SELECTOR).forEach((el) => {
+              if (el.closest("svg")) return;
+              if (enabled) {
+                if (el.parentElement && el.parentElement.closest('[data-editable="true"]')) return;
+                el.setAttribute("contenteditable", "true");
+                el.setAttribute("data-editable", "true");
+                el.setAttribute("spellcheck", "false");
+              } else {
+                el.removeAttribute("contenteditable");
+                el.removeAttribute("data-editable");
+                el.removeAttribute("spellcheck");
+              }
+            });
+          });
+
+          if (enabled) {
+            stopAutoplay();
+            showToast("وضع تعديل النصوص مفعّل: انقر على أي كلمة أو خلية للتعديل.");
+          } else {
+            saveStationsToStorage();
+            buildNavigationControls();
+            goToStation(currentIndex, false);
+          }
+        }
+
+        toggleEditModeBtn.addEventListener("click", () => applyEditMode(!isEditMode));
+        finishEditBtn.addEventListener("click", () => applyEditMode(false));
+
+        resetEditsBtn.addEventListener("click", () => {
+          if (!confirm("هل تريد استعادة النصوص الأصلية لجميع الشرائح؟")) return;
+          localStorage.removeItem(CONTENT_STORAGE_KEY);
+          localStorage.removeItem(META_STORAGE_KEY);
+          stations.forEach((st, idx) => {
+            st.innerHTML = defaultStationsHTML[idx];
+          });
+          if (isEditMode) applyEditMode(true);
+          buildNavigationControls();
+          goToStation(currentIndex, false);
+          showToast("تمت استعادة النصوص الأصلية المعتمدة.");
+        });
+
+        world.addEventListener("input", () => {
+          if (!isEditMode) return;
+          clearTimeout(saveDebounce);
+          saveDebounce = setTimeout(saveStationsToStorage, 300);
+        });
+
+        world.addEventListener("click", (e) => {
+          const videoTrigger = e.target.closest(".js-open-video");
+          if (videoTrigger) {
+            e.preventDefault();
+            e.stopPropagation();
+            openVideoModal();
+            return;
+          }
+
+          if (isEditMode) {
+            const link = e.target.closest("a");
+            if (link) e.preventDefault();
+            return;
+          }
+
+          const jumpLink = e.target.closest("a[data-jump]");
+          if (jumpLink) {
+            e.preventDefault();
+            e.stopPropagation();
+            stopAutoplay();
+            goToStation(Number(jumpLink.dataset.jump));
+          }
+        });
+
+        stations.forEach((st, idx) => {
+          st.addEventListener("click", (e) => {
+            if (isEditMode) return;
+            if (e.target.closest("a") || e.target.closest("button")) return;
+            if (isOverview || idx !== currentIndex) {
+              e.stopPropagation();
+              stopAutoplay();
+              goToStation(idx);
+            }
+          });
+        });
+
+        document.getElementById("nextBtn").addEventListener("click", () => { stopAutoplay(); nextStation(); });
+        document.getElementById("prevBtn").addEventListener("click", () => { stopAutoplay(); prevStation(); });
+        overviewBtn.addEventListener("click", () => {
+          stopAutoplay();
+          isOverview ? goToStation(currentIndex) : enterOverview();
+        });
+
+        toggleIndexBtn.addEventListener("click", () => indexDrawer.classList.toggle("open"));
+        closeIndexBtn.addEventListener("click", () => indexDrawer.classList.remove("open"));
+
+        document.addEventListener("keydown", (e) => {
+          if (videoModal.classList.contains("open")) {
+            if (e.key === "Escape") closeVideoModal();
+            return;
+          }
+          if (document.getElementById("metaModal").classList.contains("open")) return;
+          if (isEditMode && e.target && e.target.isContentEditable) {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              applyEditMode(false);
+            }
+            return;
+          }
+          if (e.key === "ArrowLeft" || e.key === " " || e.key === "PageDown") {
+            e.preventDefault(); stopAutoplay(); nextStation();
+          } else if (e.key === "ArrowRight" || e.key === "PageUp") {
+            e.preventDefault(); stopAutoplay(); prevStation();
+          } else if (e.key === "Home") {
+            stopAutoplay(); goToStation(0);
+          } else if (e.key === "End") {
+            stopAutoplay(); goToStation(stations.length - 1);
+          } else if (e.key.toLowerCase() === "o") {
+            stopAutoplay(); isOverview ? goToStation(currentIndex) : enterOverview();
+          } else if (e.key.toLowerCase() === "p") {
+            toggleAutoplay();
+          } else if (e.key.toLowerCase() === "f") {
+            toggleFullscreen();
+          } else if (e.key.toLowerCase() === "e") {
+            e.preventDefault();
+            applyEditMode(!isEditMode);
+          } else if (e.key.toLowerCase() === "m") {
+            e.preventDefault();
+            indexDrawer.classList.toggle("open");
+          }
+        });
+
+        function startAutoplay(fromStart = false) {
+          if (isEditMode) applyEditMode(false);
+          stopAutoplay();
+          if (fromStart) goToStation(0);
+          autoplayBtn.classList.add("active");
+          autoplayBtn.textContent = "⏸ إيقاف";
+          const duration = Number(speedSelect.value || 12000);
+          let elapsed = 0;
+          autoplayBar.style.width = "0%";
+          progressInterval = setInterval(() => {
+            elapsed += 100;
+            autoplayBar.style.width = `${Math.min(100, (elapsed / duration) * 100)}%`;
+          }, 100);
+          autoplayTimer = setInterval(() => {
+            elapsed = 0;
+            if (currentIndex < stations.length - 1) goToStation(currentIndex + 1);
+            else {
+              enterOverview();
+              stopAutoplay();
+            }
+          }, duration);
+        }
+
+        function stopAutoplay() {
+          clearInterval(autoplayTimer);
+          clearInterval(progressInterval);
+          autoplayTimer = null;
+          progressInterval = null;
+          autoplayBar.style.width = "0%";
+          autoplayBtn.classList.remove("active");
+          autoplayBtn.textContent = "▶ تشغيل تلقائي";
+        }
+
+        function toggleAutoplay() {
+          if (autoplayTimer) stopAutoplay();
+          else startAutoplay(false);
+        }
+        autoplayBtn.addEventListener("click", toggleAutoplay);
+
+        function toggleFullscreen() {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+          else document.exitFullscreen?.();
+        }
+        document.getElementById("fullscreenBtn").addEventListener("click", toggleFullscreen);
+        document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+        document.getElementById("downloadHtmlBtn").addEventListener("click", () => {
+          saveStationsToStorage();
+          const clone = document.documentElement.cloneNode(true);
+          const cloneBody = clone.querySelector("body");
+          if (cloneBody) cloneBody.classList.remove("edit-mode", "clean-record");
+          clone.querySelectorAll("[contenteditable]").forEach((el) => el.removeAttribute("contenteditable"));
+          clone.querySelectorAll("[data-editable]").forEach((el) => el.removeAttribute("data-editable"));
+          clone.querySelectorAll(".index-drawer").forEach((el) => el.classList.remove("open"));
+          const blob = new Blob(["<!doctype html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "ArabAgriTrade-Defense-Prezi.html";
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("تم حفظ نسخة HTML مستقلة متضمنة كافة تعديلاتك!");
+        });
+
+        const metaModal = document.getElementById("metaModal");
+        const metaForm = document.getElementById("metaForm");
+
+        function applyMeta(data) {
+          const map = {
+            metaUniversity: data.university,
+            metaFaculty: data.faculty,
+            metaStudent: data.student,
+            metaSupervisor: data.supervisor,
+            metaYear: data.year,
+            metaCommittee: data.committee
+          };
+          Object.entries(map).forEach(([id, val]) => {
+            const el = document.getElementById(id);
+            if (el && typeof val === "string") el.textContent = val;
+          });
+        }
+
+        loadStationsFromStorage();
+        try {
+          const savedMeta = JSON.parse(localStorage.getItem(META_STORAGE_KEY) || "null");
+          if (savedMeta) applyMeta(savedMeta);
+        } catch {}
+
+        document.getElementById("editMetaBtn").addEventListener("click", () => {
+          metaForm.elements.university.value = document.getElementById("metaUniversity")?.textContent || "";
+          metaForm.elements.faculty.value = document.getElementById("metaFaculty")?.textContent || "";
+          metaForm.elements.student.value = document.getElementById("metaStudent")?.textContent || "";
+          metaForm.elements.supervisor.value = document.getElementById("metaSupervisor")?.textContent || "";
+          metaForm.elements.year.value = document.getElementById("metaYear")?.textContent || "";
+          metaForm.elements.committee.value = document.getElementById("metaCommittee")?.textContent || "";
+          metaModal.classList.add("open");
+        });
+        document.getElementById("closeMetaBtn").addEventListener("click", () => metaModal.classList.remove("open"));
+        metaForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const data = Object.fromEntries(new FormData(metaForm).entries());
+          localStorage.setItem(META_STORAGE_KEY, JSON.stringify(data));
+          applyMeta(data);
+          saveStationsToStorage();
+          metaModal.classList.remove("open");
+          showToast("تم تحديث بيانات شريحة العنوان بنجاح!");
+        });
+
+        function showToast(msg) {
+          const toast = document.getElementById("toast");
+          toast.textContent = msg;
+          toast.classList.add("visible");
+          setTimeout(() => toast.classList.remove("visible"), 3500);
+        }
+
+        window.addEventListener("resize", () => {
+          if (isOverview) enterOverview();
+          else updateCameraToStation(currentIndex);
+        });
+
+        let dragState = null;
+        let overviewPan = { x: 0, y: 0 };
+        viewport.addEventListener("pointerdown", (e) => {
+          if (isEditMode || !isOverview || e.target.closest(".station")) return;
+          dragState = { startX: e.clientX - overviewPan.x, startY: e.clientY - overviewPan.y };
+          world.classList.add("no-transition");
+        });
+        window.addEventListener("pointermove", (e) => {
+          if (!dragState) return;
+          overviewPan.x = e.clientX - dragState.startX;
+          overviewPan.y = e.clientY - dragState.startY;
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const scale = Math.min((vw * 0.92) / 5600, (vh * 0.84) / 3200);
+          const tx = (vw - 6100 * scale) / 2 + overviewPan.x;
+          const ty = (vh - 3400 * scale) / 2 + overviewPan.y;
+          world.style.transform = `translate(${tx}px, ${ty}px) scale(${scale}) rotate(0deg)`;
+        });
+        window.addEventListener("pointerup", () => {
+          if (!dragState) return;
+          dragState = null;
+          world.classList.remove("no-transition");
+        });
+
+        buildNavigationControls();
+        drawFlightPaths();
+
+        const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+        const initialIndex = hashMatch ? Math.max(0, Math.min(stations.length - 1, Number(hashMatch[1]) - 1)) : 0;
+        goToStation(initialIndex, false);
+      })();
+    </script>
+  </body>
+</html>
